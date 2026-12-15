@@ -1,5 +1,9 @@
 # Sarcopenia en personas mayores: algoritmo EWGSOP2 en Python
 
+
+**[Abrir la clasificador de sarcopenia](https://vcerdagana.github.io/sarcopenia-ewgsop2/Clasificador-Sarcopenia.html)**
+
+
 Resumen de una investigación de la que fui coautora durante mi carrera de Enfermería (Universidad Santo Tomás, 2023) y una implementación en Python del algoritmo EWGSOP2 que usamos para clasificar la sarcopenia.
 
 > Los resultados del estudio provienen de datos reales que recopilamos en 2023 con 47 personas mayores. Aquí se muestran solo agregados: el repositorio no contiene datos individuales de pacientes, y el código se prueba con datos simulados.
@@ -60,7 +64,7 @@ jupyter notebook
 - Lera L, et al. Estimación y validación de puntos de corte de índice de masa muscular esquelética para la identificación de sarcopenia en adultos mayores chilenos. *Nutr Hosp.* 2015;31(3):1187-1197.
 - Ministerio de Salud de Chile. Resumen ejecutivo de la Guía de Práctica Clínica de Sarcopenia.
 
-## Autora
+## Coautora
 
 **Valentina Paz Cerda Gana**: enfermera con especialidad en Ciencia de Datos (Talento Digital para Chile, 2026).
 [LinkedIn](https://www.linkedin.com/in/valentina-paz-cerda-gana-73a887364/) · [GitHub](https://github.com/vcerdagana)
