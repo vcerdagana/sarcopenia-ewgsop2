@@ -2,7 +2,7 @@
 
 Resumen de una investigación de la que fui coautora durante mi carrera de Enfermería (Universidad Santo Tomás, 2023) y una implementación en Python del algoritmo EWGSOP2 que usamos para clasificar la sarcopenia.
 
-> Este repositorio no contiene datos de pacientes. El código se prueba con datos simulados y los resultados del estudio se muestran solo agregados.
+> Los resultados del estudio provienen de datos reales que recopilamos en 2023 con 47 personas mayores. Aquí se muestran solo agregados: el repositorio no contiene datos individuales de pacientes, y el código se prueba con datos simulados.
 
 ![Nivel de sarcopenia en las 47 personas evaluadas](img/niveles_sarcopenia_estudio.png)
 
