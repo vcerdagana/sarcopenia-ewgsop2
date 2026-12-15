@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de sarcopenia EWGSOP2</title>
+<meta name="claude:search" content="Prototipo de calculadora clínica que clasifica sarcopenia según el algoritmo EWGSOP2 en personas mayores: fuerza de prensión o prueba de la silla, masa muscular estimada con una ecuación antropométrica y velocidad de marcha o TUG. Formulario sobrio de estilo institucional con el resultado paso a paso al costado, más SARC-F y pruebas del examen funcional mostradas aparte. Todo se calcula en el navegador, sin guardar datos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10161e);--ink:light-dark(#18212b,#e6ebf0);--mute:light-dark(#55616e,#9aa7b4);
+--band:light-dark(#173a63,#0b2440);--panel:light-dark(#eef2f6,#18212c);--line:light-dark(#c9d2dc,#2c3946);
+--blue:light-dark(#1d5aa0,#7fb2ea);--red:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2e6b4a,#7fd1a3);
+--warn:light-dark(#9a5200,#ffb866);--field:light-dark(#ffffff,#0f151c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+h1{font:600 clamp(28px,4vw,42px)/1.08 "Roboto Slab",Georgia,serif;margin:0 0 8px}
+header p{margin:0;color:#d4e0ee;font-size:17px}
+.aviso{margin-top:18px;background:#fff;color:#18212b;border-left:6px solid #b3261e;padding:12px 16px;max-width:900px}
+.aviso b{color:#b3261e}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.tools span{color:var(--mute);font-size:14px;margin-right:4px}
+button{font:500 15px Roboto,Arial,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;border-radius:4px}
+button:hover{border-color:var(--blue)}
+button.prim{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.nota{font-size:14px;color:var(--mute);margin:4px 0 0}
+fieldset{border:0;border-top:3px solid var(--band);padding:14px 0 6px;margin:22px 0 0}
+:root[data-theme=dark] fieldset{border-top-color:var(--blue)}
+legend{font:600 20px/1.2 "Roboto Slab",Georgia,serif;padding:0 10px 0 0}
+legend small{font:400 14px Roboto,Arial,sans-serif;color:var(--mute);margin-left:6px}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px 18px;margin-top:8px}
+label{display:block;font-weight:500;font-size:15px}
+label i{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+input[type=text],select{width:100%;font:16px Roboto,Arial,sans-serif;min-height:44px;padding:8px 10px;margin-top:4px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)}
+input.bad{border-color:var(--red);background:light-dark(#fff3f2,#2a1414)}
+.unit{position:relative}.unit input{padding-right:52px}.unit em{position:absolute;right:10px;bottom:11px;font-style:normal;color:var(--mute);font-size:14px}
+.seg{display:flex;gap:0;margin-top:4px}
+.seg label{flex:1;font-weight:500}
+.seg input{position:absolute;opacity:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);background:var(--field);cursor:pointer}
+.seg label:first-child span{border-radius:4px 0 0 4px}.seg label:last-child span{border-radius:0 4px 4px 0;border-left:0}
+.seg input:checked+span{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.corte{margin-top:14px;display:grid;gap:8px}
+.corte label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-weight:400;cursor:pointer}
+.corte input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.corte b{font-weight:500}
+.calc{font-size:14px;color:var(--blue);margin-top:4px;min-height:1.2em}
+.warn{font-size:14px;color:var(--warn);margin:8px 0 0}
+.sarcf{display:grid;gap:12px;margin-top:8px}
+aside{position:sticky;top:12px;background:var(--panel);border-top:6px solid var(--band);padding:18px clamp(14px,2vw,22px) 22px}
+@media(max-width:900px){aside{position:static}}
+aside h2{font:500 14px Roboto,Arial,sans-serif;color:var(--mute);margin:0}
+#nivel{font:600 clamp(26px,3.4vw,34px)/1.1 "Roboto Slab",Georgia,serif;margin:4px 0 6px}
+#nivel.n0{color:var(--ok)}#nivel.n1{color:var(--warn)}#nivel.n2,#nivel.n3{color:var(--red)}#nivel.nx{color:var(--mute)}
+#nivelNota{margin:0 0 10px;font-size:15px}
+.esc{display:flex;gap:4px;margin:10px 0 16px}
+.esc div{flex:1;height:10px;background:var(--line)}
+.esc div.on{background:var(--blue)}.esc div.on.r{background:var(--red)}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol li{background:var(--bg);border:1px solid var(--line);padding:12px 14px;border-radius:4px}
+.lt{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:500}
+.chip{font-size:13px;font-weight:500;padding:2px 8px;border-radius:10px;white-space:nowrap;border:1px solid currentColor}
+.c-alt{color:var(--red)}.c-ok{color:var(--ok)}.c-na{color:var(--mute)}
+ol p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+ol p b{color:var(--ink);font-weight:500}
+.alt{margin:14px 0 0;font-size:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:4px}
+.ctx{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.ctx h3{font:500 15px Roboto,Arial,sans-serif;margin:0 0 6px}
+.ctx p{margin:2px 0;font-size:14px}
+#copiar{margin-top:16px;width:100%}
+#copiado{font-size:14px;color:var(--mute);margin:6px 0 0;min-height:1.2em}
+.barra{display:none}
+@media(max-width:900px){.barra{display:flex;position:sticky;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;background:var(--band);color:#fff;padding:10px max(16px,4vw);font-weight:500}.barra a{color:#fff}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px;max-width:900px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Calculadora de sarcopenia EWGSOP2</h1>
+<p>Borrador para pilotear junto al control EMPAM en el CESFAM.</p>
+<div class="aviso"><b>Prototipo no validado.</b> No reemplaza el juicio clínico ni la evaluación del equipo. Los datos no se guardan ni se envían: todo se calcula en este navegador y se borra al recargar o cerrar la página.</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section aria-label="Datos de la evaluación">
+<div class="tools"><span>Casos ficticios:</span>
+<button type="button" data-caso="A">A</button><button type="button" data-caso="B">B</button><button type="button" data-caso="C">C</button><button type="button" data-caso="D">D</button>
+<button type="button" id="limpiar" class="prim">Limpiar para un paciente</button></div>
+<p class="nota" id="ejNota">Caso ficticio C cargado como ejemplo.</p>
+
+<fieldset><legend>Persona</legend>
+<div class="f">
+<div><label>Sexo</label><div class="seg" role="radiogroup" aria-label="Sexo">
+<label><input type="radio" name="sexo" id="sexoM" value="M"><span>Mujer</span></label>
+<label><input type="radio" name="sexo" id="sexoH" value="H"><span>Hombre</span></label></div></div>
+<label for="edad">Edad<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="edad"><em>años</em></div></label>
+</div>
+<p class="warn" id="wEdad" hidden>La ecuación de masa muscular se desarrolló en personas mayores chilenas; revise la edad.</p>
+</fieldset>
+
+<fieldset><legend>Paso 1 · Fuerza</legend>
+<div class="f">
+<label for="din">Dinamometría de mano<i>Mejor intento</i><div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="din"><em>kg</em></div></label>
+<label for="silla">Levantarse 5 veces de la silla<i>Opcional</i><div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="silla"><em>s</em></div></label>
+</div>
+<p class="nota">Fuerza baja si dinamometría &lt; 16 kg en mujeres o &lt; 27 kg en hombres, o más de 15 s en la silla.</p>
+</fieldset>
+
+<fieldset><legend>Paso 2 · Masa muscular</legend>
+<div class="f">
+<label for="peso">Peso<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="peso"><em>kg</em></div></label>
+<label for="talla">Talla<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="talla"><em>cm</em></div></label>
+<label for="rodilla">Altura de rodilla<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="rodilla"><em>cm</em></div></label>
+<label for="pantorrilla">Circunferencia de pantorrilla<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="pantorrilla"><em>cm</em></div></label>
+<label for="cadera">Circunferencia de cadera<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="cadera"><em>cm</em></div></label>
+</div>
+<p class="calc" id="tallaNota"></p>
+<p class="nota">Masa muscular apendicular (MMA) estimada con la ecuación de Lera et al. (2014): 0,107·peso + 0,251·altura de rodilla + 0,197·pantorrilla + 0,047·dinamometría − 0,034·cadera + 3,417 (solo hombres) − 0,020·edad − 7,646.</p>
+<div class="corte" role="radiogroup" aria-label="Punto de corte de masa muscular">
+<label><input type="radio" name="corte" id="corteImma" value="imma" checked><span><b>Índice MMA / talla²</b>: &lt; 5,88 kg/m² mujeres, &lt; 7,45 kg/m² hombres. Lera et al. (2015), para MMA estimada con ecuación. Es el que usa el repositorio del equipo.</span></label>
+<label><input type="radio" name="corte" id="corteKg" value="kg"><span><b>MMA en kilos</b>: &lt; 15 kg mujeres, &lt; 20 kg hombres. Corte de EWGSOP2 que recoge el resumen MINSAL de sarcopenia.</span></label>
+</div>
+<p class="nota">Corte pendiente de decisión del equipo. El resultado indica cuál se usó y si el otro cambia la clasificación.</p>
+</fieldset>
+
+<fieldset><legend>Paso 3 · Rendimiento físico</legend>
+<div class="f">
+<label for="t4m">Caminata de 4 metros<i>Segundos que tarda</i><div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="t4m"><em>s</em></div><span class="calc" id="velNota"></span></label>
+<label for="tug">Timed Up and Go (TUG)<i>Opcional, alternativa</i><div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="tug"><em>s</em></div></label>
+</div>
+<p class="nota">Rendimiento bajo si la velocidad es ≤ 0,8 m/s (4 m en 5 s o más) o si el TUG es ≥ 20 s (EWGSOP2).</p>
+</fieldset>
+
+<fieldset><legend>Contexto EMPAM <small>No entra en la clasificación</small></legend>
+<div class="f">
+<label for="unipodal">Estación unipodal<div class="unit"><input type="text" inputmode="decimal" autocomplete="off" id="unipodal"><em>s</em></div></label>
+</div>
+<p class="nota">El TUG se ingresa una vez en el paso 3. En el EMPAM se lee como normal si es ≤ 10 s; la estación unipodal, si es ≥ 5 s.</p>
+</fieldset>
+
+<fieldset><legend>SARC-F <small>Tamizaje, se muestra aparte</small></legend>
+<div class="sarcf" id="sarcf"></div>
+<p class="nota">Puntaje de 0 a 10. Un puntaje ≥ 4 sugiere riesgo de sarcopenia.</p>
+</fieldset>
+</section>
+
+<aside id="resultado" aria-live="polite">
+<h2>Clasificación EWGSOP2</h2>
+<div id="nivel" class="nx">Faltan datos</div>
+<p id="nivelNota"></p>
+<div class="esc" aria-hidden="true"><div id="e1"></div><div id="e2"></div><div id="e3"></div></div>
+<ol>
+<li><div class="lt">1. Fuerza <span class="chip" id="s1"></span></div><p id="d1"></p></li>
+<li><div class="lt">2. Masa muscular <span class="chip" id="s2"></span></div><p id="d2"></p></li>
+<li><div class="lt">3. Rendimiento físico <span class="chip" id="s3"></span></div><p id="d3"></p></li>
+</ol>
+<p class="alt" id="alt"></p>
+<div class="ctx"><h3>Contexto EMPAM</h3><p id="cTug"></p><p id="cUni"></p></div>
+<div class="ctx"><h3>SARC-F</h3><p id="cSarcf"></p></div>
+<button type="button" id="copiar">Copiar resumen para la ficha</button>
+<p id="copiado" aria-live="polite"></p>
+</aside>
+</div></main>
+
+<div class="barra"><span id="barraNivel">Faltan datos</span><a href="#resultado">Ver detalle</a></div>
+
+<footer class="band"><div class="wrap">
+<p>Lógica tomada del archivo ewgsop2.py del repositorio del estudio, con la marcha ingresada en segundos y convertida a m/s, y el TUG como alternativa de rendimiento.</p>
+<p>Referencias: Cruz-Jentoft et al., Age and Ageing 2019 (EWGSOP2). Lera et al., Nutr Hosp 2014;29(3):611-7 (ecuación de MMA). Lera et al., Nutr Hosp 2015;31(3):1187-97 (cortes de índice). Malmstrom y Morley, 2013 (SARC-F).</p>
+</div></footer>
+
+<script>
+{
+const CUT={fuerza:{H:27,M:16},silla:15,marcha:0.8,tug:20,
+ imma:{H:7.45,M:5.88},kg:{H:20,M:15}};
+function mma(p){return 0.107*p.peso+0.251*p.rodilla+0.197*p.pantorrilla+0.047*p.din-0.034*p.cadera+(p.sexo==="H"?3.417:0)-0.020*p.edad-7.646}
+function masaBaja(p,m,modo){return modo==="kg"? m<CUT.kg[p.sexo] : m/((p.talla/100)**2)<CUT.imma[p.sexo]}
+function clasificar(p,modo){
+ const r={fuerza:{estado:"falta"},masa:{estado:"no"},rend:{estado:"no"},nivel:null,nota:""};
+ if(!p.sexo){r.nota="Indique el sexo.";return r}
+ const dOk=p.din!=null, sOk=p.silla!=null;
+ if(!dOk&&!sOk){r.nota="Falta la fuerza: ingrese dinamometría o la prueba de la silla.";return r}
+ const dBaja=dOk&&p.din<CUT.fuerza[p.sexo], sBaja=sOk&&p.silla>CUT.silla;
+ r.fuerza={estado:(dBaja||sBaja)?"baja":"normal",dBaja,sBaja};
+ if(!(dBaja||sBaja)){r.nivel=0;return r}
+ r.nivel=1;
+ const req=["din","edad","peso","rodilla","pantorrilla","cadera"];if(modo!=="kg")req.push("talla");
+ const falta=req.filter(k=>p[k]==null);
+ if(falta.length){r.masa={estado:"falta",falta};r.nota="Faltan datos para estimar la masa muscular.";return r}
+ const m=mma(p), i=p.talla!=null?m/((p.talla/100)**2):null;
+ const b=masaBaja(p,m,modo);
+ r.masa={estado:b?"baja":"normal",mma:m,imma:i};
+ if(!b)return r;
+ r.nivel=2;
+ const v=p.t4m!=null?4/p.t4m:null;
+ const vB=v!=null&&v<=CUT.marcha, tB=p.tug!=null&&p.tug>=CUT.tug;
+ if(v==null&&p.tug==null){r.rend={estado:"falta"};r.nota="Sin prueba de rendimiento no se puede descartar sarcopenia severa.";return r}
+ r.rend={estado:(vB||tB)?"bajo":"normal",v,vB,tB};
+ if(vB||tB)r.nivel=3;
+ return r}
+
+
+const $=id=>document.getElementById(id);
+const CAMPOS=["edad","din","silla","peso","talla","rodilla","pantorrilla","cadera","t4m","tug","unipodal"];
+const SARCF=[
+ ["sf1","Fuerza: ¿cuánta dificultad tiene para levantar y cargar 4,5 kg?",["Ninguna","Alguna","Mucha o no puede"]],
+ ["sf2","Ayuda para caminar: ¿cuánta dificultad tiene para cruzar caminando una habitación?",["Ninguna","Alguna","Mucha, usa ayuda técnica o no puede"]],
+ ["sf3","Levantarse: ¿cuánta dificultad tiene para pasar de una silla o cama?",["Ninguna","Alguna","Mucha o no puede sin ayuda"]],
+ ["sf4","Subir escaleras: ¿cuánta dificultad tiene para subir 10 escalones?",["Ninguna","Alguna","Mucha o no puede"]],
+ ["sf5","Caídas: ¿cuántas veces se ha caído en el último año?",["Ninguna","1 a 3 caídas","4 o más"]]];
+$("sarcf").innerHTML=SARCF.map(([id,t,o])=>`<label for="${id}">${t}<select id="${id}"><option value="">Sin responder</option>${o.map((x,i)=>`<option value="${i}">${i} · ${x}</option>`).join("")}</select></label>`).join("");
+const CASOS={
+ A:{sexo:"M",edad:70,peso:70,talla:156,rodilla:48,pantorrilla:36,cadera:106,din:22,silla:11,t4m:4},
+ B:{sexo:"H",edad:76,peso:85,talla:168,rodilla:52,pantorrilla:37,cadera:102,din:24,silla:14,t4m:4.44},
+ C:{sexo:"M",edad:78,peso:55,talla:155,rodilla:46,pantorrilla:31,cadera:96,din:13,silla:16,t4m:4.2},
+ D:{sexo:"M",edad:82,peso:52,talla:150,rodilla:45,pantorrilla:30,cadera:95,din:11,silla:19,t4m:6.67}};
+const NIV=["Sin sarcopenia","Probable sarcopenia","Sarcopenia confirmada","Sarcopenia severa"];
+const fmt=(x,d=1)=>x.toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});
+function num(id){const el=$(id),s=el.value.trim().replace(",",".");if(!s){el.classList.remove("bad");return null}
+ const n=Number(s);const ok=Number.isFinite(n)&&n>0;el.classList.toggle("bad",!ok);return ok?n:null}
+function leer(){const p={};for(const k of CAMPOS)p[k]=num(k);
+ const sx=document.querySelector("input[name=sexo]:checked");p.sexo=sx?sx.value:null;
+ $("tallaNota").textContent="";
+ if(p.talla!=null&&p.talla<3){p.talla=p.talla*100;$("tallaNota").textContent=`Talla leída como ${fmt(p.talla/100,2)} m.`}
+ return p}
+function chip(el,txt,c){el.textContent=txt;el.className="chip "+c}
+let resumen="";
+function render(){
+ const p=leer(),modo=document.querySelector("input[name=corte]:checked").value,otro=modo==="kg"?"imma":"kg";
+ const r=clasificar(p,modo),r2=clasificar(p,otro);
+ $("wEdad").hidden=!(p.edad!=null&&p.edad<60);
+ $("velNota").textContent=p.t4m!=null?`= ${fmt(4/p.t4m,2)} m/s`:"";
+ const n=r.nivel;
+ $("nivel").textContent=n==null?"Faltan datos":NIV[n];$("nivel").className=n==null?"nx":"n"+n;
+ $("barraNivel").textContent=n==null?"Faltan datos":NIV[n];
+ $("nivelNota").textContent=r.nota;
+ ["e1","e2","e3"].forEach((e,i)=>{$(e).className=n!=null&&n>i?"on"+(n>=2?" r":""):""});
+ const cf=p.sexo?CUT.fuerza[p.sexo]:null;
+ // paso 1
+ let d1=[];
+ if(p.din!=null)d1.push(`Dinamometría <b>${fmt(p.din)} kg</b>${cf?` (corte &lt; ${cf} kg)`:""}`);
+ if(p.silla!=null)d1.push(`Silla <b>${fmt(p.silla)} s</b> (corte &gt; 15 s)`);
+ $("d1").innerHTML=d1.join(" · ")||"Ingrese dinamometría o la prueba de la silla.";
+ if(r.fuerza.estado==="baja")chip($("s1"),"Baja","c-alt");else if(r.fuerza.estado==="normal")chip($("s1"),"Normal","c-ok");else chip($("s1"),"Falta dato","c-na");
+ // paso 2
+ const cIm=p.sexo?CUT.imma[p.sexo]:null,cKg=p.sexo?CUT.kg[p.sexo]:null;
+ if(r.masa.mma!=null){
+  const im=r.masa.imma;
+  $("d2").innerHTML=`MMA <b>${fmt(r.masa.mma,2)} kg</b>${modo==="kg"?` (corte &lt; ${cKg} kg)`:""}`+(im!=null?` · Índice <b>${fmt(im,2)} kg/m²</b>${modo==="imma"?` (corte &lt; ${fmt(cIm,2)})`:""}`:"");
+  chip($("s2"),r.masa.estado==="baja"?"Baja":"Normal",r.masa.estado==="baja"?"c-alt":"c-ok");
+ }else if(r.masa.estado==="falta"){
+  const nom={din:"dinamometría",edad:"edad",peso:"peso",talla:"talla",rodilla:"altura de rodilla",pantorrilla:"pantorrilla",cadera:"cadera"};
+  $("d2").textContent="Falta: "+r.masa.falta.map(k=>nom[k]).join(", ")+(r.masa.falta.includes("din")?". La ecuación necesita la dinamometría aunque la fuerza baja venga de la silla.":".");
+  chip($("s2"),"Falta dato","c-na");
+ }else{$("d2").textContent=n===0?"No se evalúa: la fuerza es normal.":"Se evalúa si la fuerza es baja.";chip($("s2"),"No se evalúa","c-na")}
+ // paso 3
+ const d3=[];
+ if(p.t4m!=null)d3.push(`4 m en <b>${fmt(p.t4m)} s</b> = <b>${fmt(4/p.t4m,2)} m/s</b> (corte ≤ 0,8)`);
+ if(p.tug!=null)d3.push(`TUG <b>${fmt(p.tug)} s</b> (corte ≥ 20)`);
+ if(r.rend.estado==="bajo"||r.rend.estado==="normal"){$("d3").innerHTML=d3.join(" · ");chip($("s3"),r.rend.estado==="bajo"?"Bajo":"Normal",r.rend.estado==="bajo"?"c-alt":"c-ok")}
+ else if(r.rend.estado==="falta"){$("d3").textContent="Ingrese la caminata de 4 m o el TUG.";chip($("s3"),"Falta dato","c-na")}
+ else{$("d3").innerHTML=(d3.length?d3.join(" · ")+". ":"")+"Solo define la severidad si hay masa muscular baja.";chip($("s3"),"No se evalúa","c-na")}
+ // corte
+ const nomCorte={imma:"índice MMA/talla² (Lera 2015)",kg:"MMA en kilos (EWGSOP2, resumen MINSAL)"};
+ let alt=`Corte de masa muscular usado: ${nomCorte[modo]}.`;
+ if(n!=null&&r2.nivel!=null)alt+=r2.nivel===n?" Con el otro corte el resultado es el mismo.":` Con ${nomCorte[otro]} sería: ${NIV[r2.nivel]}.`;
+ $("alt").textContent=alt;
+ // contexto
+ $("cTug").textContent=p.tug!=null?`TUG ${fmt(p.tug)} s: ${p.tug<=10?"normal (≤ 10 s)":"alterado (> 10 s)"}.`:"TUG sin registrar.";
+ $("cUni").textContent=p.unipodal!=null?`Estación unipodal ${fmt(p.unipodal)} s: ${p.unipodal>=5?"normal (≥ 5 s)":"alterada (< 5 s)"}.`:"Estación unipodal sin registrar.";
+ const sv=SARCF.map(([id])=>$(id).value);const resp=sv.filter(v=>v!=="").length;
+ let sTxt;
+ if(resp===5){const t=sv.reduce((a,v)=>a+Number(v),0);sTxt=`${t} de 10: ${t>=4?"sugiere riesgo de sarcopenia (≥ 4)":"bajo el umbral de riesgo (< 4)"}.`}
+ else sTxt=resp?`${resp} de 5 preguntas respondidas.`:"Sin responder.";
+ $("cSarcf").textContent=sTxt;
+ // resumen
+ const plano=h=>{const t=document.createElement("div");t.innerHTML=h;return t.textContent};
+ resumen=[`Clasificación EWGSOP2 (prototipo no validado): ${n==null?"faltan datos":NIV[n]}.`,
+  `Fuerza: ${plano($("d1").innerHTML)}.`,`Masa muscular: ${plano($("d2").innerHTML)}.`,`Rendimiento: ${plano($("d3").innerHTML)}`,
+  alt,`EMPAM: ${$("cTug").textContent} ${$("cUni").textContent}`,`SARC-F: ${sTxt}`].join("\n");
+ $("copiado").textContent="";
+}
+function cargar(c){const v=CASOS[c]||{};
+ for(const k of CAMPOS){$(k).value=v[k]!=null?String(v[k]).replace(".",","):"";$(k).classList.remove("bad")}
+ $("sexoM").checked=v.sexo==="M";$("sexoH").checked=v.sexo==="H";
+ SARCF.forEach(([id])=>{$(id).value=""});
+ $("ejNota").textContent=c?`Caso ficticio ${c} cargado como ejemplo. No corresponde a ninguna persona.`:"Formulario en blanco.";
+ render()}
+document.querySelectorAll("[data-caso]").forEach(b=>b.addEventListener("click",()=>cargar(b.dataset.caso)));
+$("limpiar").addEventListener("click",()=>{cargar(null);$("sexoM").focus()});
+document.querySelector("main").addEventListener("input",render);
+document.querySelector("main").addEventListener("change",render);
+$("copiar").addEventListener("click",()=>{
+ navigator.clipboard.writeText(resumen).then(()=>{$("copiado").textContent="Resumen copiado."}).catch(()=>{$("copiado").textContent="No se pudo copiar en este navegador."})});
+cargar("C");
+}
+</script>
+</body>
+</html>
